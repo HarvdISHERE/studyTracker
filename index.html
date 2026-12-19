@@ -1,0 +1,2419 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f5f9" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>学习记录 · StudyRecorder</title>
+    <style>
+      /* ===== 基础变量与重置 ===== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg: #f3f5f9;
+        --panel: #ffffff;
+        --ink: #1b2130;
+        --ink-2: #5a637a;
+        --ink-3: #8c94a8;
+        --line: #e6e9f1;
+        --line-2: #eef0f6;
+        --accent: #4f6bff;
+        --accent-2: #8b5cf6;
+        --ok: #12b76a;
+        --danger: #ef4444;
+        --radius: 16px;
+        --shadow-sm: 0 2px 6px rgba(23, 32, 62, 0.04);
+        --shadow: 0 10px 28px rgba(23, 32, 62, 0.07);
+        --shadow-lg: 0 24px 60px rgba(20, 28, 60, 0.18);
+        --safe-b: env(safe-area-inset-bottom, 0px);
+        --safe-t: env(safe-area-inset-top, 0px);
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        font-size: 15px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        min-height: 100%;
+      }
+
+      /* ===== 侧边栏 ===== */
+      .sidebar {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        height: 100vh;
+        padding: 22px 16px 18px;
+        overflow-y: auto;
+        background: var(--panel);
+        border-right: 1px solid var(--line);
+      }
+
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 0 6px 6px;
+      }
+
+      .brand-logo {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        box-shadow: 0 6px 16px rgba(79, 107, 255, 0.28);
+        color: #fff;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .brand-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.25;
+      }
+
+      .brand-text strong {
+        font-size: 15px;
+        letter-spacing: 0.2px;
+      }
+
+      .brand-text span {
+        color: var(--ink-3);
+        font-size: 11px;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+      }
+
+      .side-label {
+        padding: 4px 8px 0;
+        color: var(--ink-3);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+      }
+
+      .folders {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+
+      .folder {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        width: 100%;
+        min-height: 38px;
+        padding: 9px 10px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--ink-2);
+        font-size: 14px;
+        text-align: left;
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .folder:hover {
+        background: #f5f6fa;
+        color: var(--ink);
+      }
+
+      .folder.active {
+        background: linear-gradient(90deg, rgba(79, 107, 255, 0.12), rgba(139, 92, 246, 0.08));
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .fdot {
+        flex: none;
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+      }
+
+      .fname {
+        overflow: hidden;
+        flex: 1;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .fcount {
+        flex: none;
+        min-width: 20px;
+        padding: 0 6px;
+        border-radius: 20px;
+        background: #f0f2f8;
+        color: var(--ink-3);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        line-height: 18px;
+        text-align: center;
+      }
+
+      .folder.active .fcount {
+        background: rgba(79, 107, 255, 0.16);
+        color: var(--accent);
+      }
+
+      .side-foot {
+        display: flex;
+        gap: 6px;
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--line-2);
+      }
+
+      .link {
+        flex: 1;
+        padding: 8px 4px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink-3);
+        font-size: 12px;
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .link:hover {
+        background: #f5f6fa;
+        color: var(--ink);
+      }
+
+      /* ===== 主区域 ===== */
+      .main {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+        max-width: 1200px;
+        padding: 22px 30px 48px;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0 14px;
+        background: linear-gradient(180deg, var(--bg) 72%, rgba(243, 245, 249, 0));
+      }
+
+      .headline {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-width: 0;
+      }
+
+      .headline h1 {
+        overflow: hidden;
+        max-width: 34vw;
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .view-sub {
+        overflow: hidden;
+        color: var(--ink-3);
+        font-size: 12.5px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .folder-tools {
+        display: none;
+        gap: 2px;
+        flex: none;
+      }
+
+      .folder-tools.on {
+        display: flex;
+      }
+
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink-3);
+        font-size: 13px;
+        transition: color 0.15s, border-color 0.15s, background 0.15s;
+      }
+
+      .icon-btn:hover {
+        border-color: #cfd6ea;
+        background: #fafbff;
+        color: var(--accent);
+      }
+
+      .tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-left: auto;
+      }
+
+      .search {
+        width: 230px;
+        height: 38px;
+        padding: 0 12px 0 32px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        outline: 0;
+        background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%238c94a8' stroke-width='2.2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.6-3.6'/></svg>")
+          no-repeat 11px center;
+        font-size: 13.5px;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+
+      .search:focus {
+        border-color: rgba(79, 107, 255, 0.55);
+        box-shadow: 0 0 0 3px rgba(79, 107, 255, 0.12);
+      }
+
+      .select {
+        height: 38px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        outline: 0;
+        background: #fff;
+        color: var(--ink-2);
+        font-size: 13.5px;
+      }
+
+      .btn {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+        height: 38px;
+        padding: 0 15px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 13.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+      }
+
+      .btn:hover {
+        border-color: #cfd6ea;
+        background: #fafbff;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn.primary {
+        border-color: transparent;
+        background: linear-gradient(135deg, var(--accent), #7b5cff);
+        box-shadow: 0 6px 16px rgba(79, 107, 255, 0.26);
+        color: #fff;
+      }
+
+      .btn.primary:hover {
+        filter: brightness(1.04);
+      }
+
+      .btn.ghost {
+        border-color: transparent;
+        background: transparent;
+        color: var(--ink-2);
+      }
+
+      .btn.danger {
+        border-color: #fbd0d0;
+        background: #fff6f6;
+        color: var(--danger);
+      }
+
+      .btn.danger:hover {
+        background: #ffecec;
+      }
+
+      .btn.block {
+        width: 100%;
+      }
+
+      .only-narrow {
+        display: none;
+      }
+
+      /* ===== 概览统计 ===== */
+      .stats {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+
+      .stat {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 13px 15px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .stat .k {
+        color: var(--ink-3);
+        font-size: 11.5px;
+        letter-spacing: 0.3px;
+      }
+
+      .stat .v {
+        display: flex;
+        gap: 5px;
+        align-items: baseline;
+        font-size: 22px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.5px;
+      }
+
+      .stat .v small {
+        color: var(--ink-3);
+        font-size: 11.5px;
+        font-weight: 500;
+      }
+
+      .stat .v.dim {
+        color: var(--ink-2);
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+
+      /* ===== 进度条 ===== */
+      .bar {
+        overflow: hidden;
+        height: 9px;
+        border-radius: 99px;
+        background: var(--line-2);
+      }
+
+      .bar > i {
+        display: block;
+        height: 100%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        transition: width 0.3s ease;
+      }
+
+      .bar.done > i {
+        background: linear-gradient(90deg, #12b76a, #34d399);
+      }
+
+      .bar.sm {
+        height: 6px;
+        margin-top: 2px;
+      }
+
+      /* ===== 记录卡片 ===== */
+      .list {
+        display: grid;
+        gap: 13px;
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+        align-items: start;
+      }
+
+      .record {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        padding: 16px 17px 15px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow-sm);
+        transition: box-shadow 0.18s, border-color 0.18s, transform 0.18s;
+      }
+
+      .record:hover {
+        border-color: #dfe4f2;
+        box-shadow: var(--shadow);
+        transform: translateY(-1px);
+      }
+
+      .rec-top {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+
+      .rec-name {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        min-width: 0;
+      }
+
+      .rec-name .fdot {
+        margin-top: 6px;
+      }
+
+      .rec-name h3 {
+        font-size: 15px;
+        font-weight: 650;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+
+      .rec-menu {
+        display: flex;
+        gap: 2px;
+        flex: none;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+
+      .record:hover .rec-menu,
+      .record:focus-within .rec-menu {
+        opacity: 1;
+      }
+
+      .rec-menu .icon-btn {
+        width: 28px;
+        height: 28px;
+        border-color: transparent;
+        background: transparent;
+        font-size: 13px;
+      }
+
+      .rec-menu .icon-btn:hover {
+        background: #f2f4fa;
+        color: var(--accent);
+      }
+
+      .rec-menu .icon-btn.del:hover {
+        background: #fff1f1;
+        color: var(--danger);
+      }
+
+      .rec-tags {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        min-width: 0;
+      }
+
+      .chip {
+        flex: none;
+        padding: 2px 8px;
+        border-radius: 20px;
+        background: #f2f4fa;
+        background: color-mix(in srgb, var(--c) 12%, #fff);
+        color: var(--c);
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+
+      .note {
+        overflow: hidden;
+        color: var(--ink-3);
+        font-size: 11.5px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .rec-meta {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--ink-2);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .rec-meta .pct {
+        padding: 1px 8px;
+        border-radius: 20px;
+        background: #f3f5fb;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .rec-meta .pct.done {
+        background: #eafaf1;
+        color: var(--ok);
+      }
+
+      .rec-foot {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .last {
+        color: var(--ink-3);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .last em {
+        color: var(--ink-2);
+        font-style: normal;
+        font-weight: 600;
+      }
+
+      /* 当前进度：点数字直接改，改完自动刷新最近工作时间 */
+      .rec-num {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        min-width: 0;
+      }
+
+      .cur-field {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 6px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        background: #f4f6fb;
+        cursor: text;
+        transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      }
+
+      .cur-field:hover {
+        border-color: #dfe5f5;
+        background: #edf1fd;
+      }
+
+      .cur-field:focus-within {
+        border-color: rgba(79, 107, 255, 0.55);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(79, 107, 255, 0.12);
+      }
+
+      .cur-field .mini-input {
+        height: 26px;
+        min-width: 22px;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ink);
+        font-size: 14.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        -moz-appearance: textfield;
+      }
+
+      .cur-field .mini-input::-webkit-outer-spin-button,
+      .cur-field .mini-input::-webkit-inner-spin-button {
+        margin: 0;
+        -webkit-appearance: none;
+      }
+
+      .of {
+        overflow: hidden;
+        color: var(--ink-2);
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .done-btn {
+        flex: none;
+        height: 30px;
+        padding: 0 13px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink-2);
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+      }
+
+      .done-btn:hover {
+        border-color: rgba(79, 107, 255, 0.4);
+        background: #f7f9ff;
+        color: var(--accent);
+      }
+
+      .done-btn.done {
+        border-color: #c9f0db;
+        background: #f2fdf7;
+        color: var(--ok);
+        cursor: default;
+      }
+
+      /* ===== 空状态 ===== */
+      .empty {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+        padding: 62px 24px 68px;
+        border: 1px dashed #d9dfee;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #fff, #fcfdff);
+        text-align: center;
+        grid-column: 1 / -1;
+      }
+
+      .empty-art {
+        display: grid;
+        place-items: center;
+        width: 62px;
+        height: 62px;
+        margin-bottom: 6px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(79, 107, 255, 0.12), rgba(139, 92, 246, 0.12));
+        font-size: 28px;
+      }
+
+      .empty h2 {
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .empty p {
+        max-width: 400px;
+        color: var(--ink-3);
+        font-size: 13px;
+      }
+
+      .empty-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 8px;
+      }
+
+      .foot {
+        margin-top: 6px;
+        color: var(--ink-3);
+        font-size: 11.5px;
+        text-align: center;
+      }
+
+      .foot code {
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: #eaeef8;
+        color: var(--ink-2);
+        font-size: 11px;
+      }
+
+      /* ===== 弹窗 ===== */
+      .overlay {
+        position: fixed;
+        z-index: 60;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(18, 24, 44, 0.42);
+        backdrop-filter: blur(3px);
+        animation: fade 0.16s ease;
+      }
+
+      .overlay[hidden] {
+        display: none;
+      }
+
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .dialog {
+        width: min(520px, 100%);
+        max-height: 88vh;
+        padding: 22px 22px 18px;
+        overflow-y: auto;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: var(--shadow-lg);
+        animation: pop 0.18s cubic-bezier(0.2, 0.8, 0.3, 1);
+      }
+
+      .dialog.sm {
+        width: min(420px, 100%);
+      }
+
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .dialog h2 {
+        margin-bottom: 12px;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .dialog .muted {
+        color: var(--ink-2);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .form {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      .field label {
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        height: 40px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        outline: 0;
+        background: #fdfdff;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+
+      .field input:focus,
+      .field select:focus {
+        border-color: rgba(79, 107, 255, 0.6);
+        box-shadow: 0 0 0 3px rgba(79, 107, 255, 0.12);
+      }
+
+      .row {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 1.1fr 1fr 1fr;
+      }
+
+      .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .swatch {
+        width: 32px;
+        height: 32px;
+        border: 2px solid #fff;
+        border-radius: 10px;
+        box-shadow: 0 0 0 1px var(--line);
+        transition: transform 0.12s, box-shadow 0.12s;
+      }
+
+      .swatch:hover {
+        transform: scale(1.08);
+      }
+
+      .swatch.on {
+        box-shadow: 0 0 0 2px var(--ink);
+      }
+
+      .dialog-foot {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 18px;
+      }
+
+      /* ===== 导入面板 ===== */
+      .tabs {
+        display: flex;
+        gap: 6px;
+        padding: 4px;
+        margin: 14px 0 12px;
+        border-radius: 11px;
+        background: #f3f5fa;
+      }
+
+      .tab {
+        flex: 1;
+        height: 34px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink-2);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .tab.on {
+        background: #fff;
+        box-shadow: var(--shadow-sm);
+        color: var(--ink);
+      }
+
+      .pick {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 104px;
+        border: 1px dashed #cfd7ea;
+        border-radius: 13px;
+        background: #fbfcff;
+        color: var(--ink-2);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .pick small {
+        color: var(--ink-3);
+        font-size: 11.5px;
+        font-weight: 400;
+      }
+
+      .pick.on,
+      .pick.drag {
+        border-color: rgba(79, 107, 255, 0.6);
+        background: #f4f7ff;
+        color: var(--accent);
+      }
+
+      .json-input {
+        width: 100%;
+        min-height: 150px;
+        padding: 10px 11px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        outline: 0;
+        background: #fdfdff;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        line-height: 1.5;
+        resize: vertical;
+      }
+
+      .json-input:focus {
+        border-color: rgba(79, 107, 255, 0.6);
+        box-shadow: 0 0 0 3px rgba(79, 107, 255, 0.12);
+      }
+
+      .hint {
+        margin-top: 8px;
+        color: var(--ink-3);
+        font-size: 11.5px;
+        line-height: 1.6;
+      }
+
+      .hint code {
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: #eef1f8;
+        color: var(--ink-2);
+        font-size: 11px;
+      }
+
+      .opts {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .opt {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: #fff;
+        font-size: 13.5px;
+        cursor: pointer;
+      }
+
+      .opt input {
+        margin: 4px 0 0;
+        accent-color: var(--accent);
+      }
+
+      .opt .t {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .opt .t b {
+        font-weight: 600;
+      }
+
+      .opt .t span {
+        color: var(--ink-3);
+        font-size: 11.5px;
+      }
+
+      .opt.on {
+        border-color: rgba(79, 107, 255, 0.5);
+        background: #f6f8ff;
+      }
+
+      .err {
+        margin-top: 10px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        background: #fff5f5;
+        color: var(--danger);
+        font-size: 12.5px;
+      }
+
+      /* ===== 移动端底部操作栏 ===== */
+      .mobilebar {
+        display: none;
+      }
+
+      /* ===== 提示条 ===== */
+      .toast {
+        position: fixed;
+        z-index: 90;
+        bottom: calc(26px + var(--safe-b));
+        left: 50%;
+        padding: 9px 16px;
+        border-radius: 10px;
+        background: rgba(27, 33, 48, 0.92);
+        color: #fff;
+        font-size: 13px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 10px);
+        transition: opacity 0.2s, transform 0.2s;
+      }
+
+      .toast.on {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      /* ===== 手机 / 窄屏 ===== */
+      @media (max-width: 880px) {
+        .app {
+          grid-template-columns: 1fr;
+          padding-bottom: calc(84px + var(--safe-b));
+        }
+
+        .sidebar {
+          position: sticky;
+          top: 0;
+          z-index: 20;
+          flex-direction: row;
+          flex-wrap: nowrap;
+          gap: 10px;
+          align-items: center;
+          height: auto;
+          padding: calc(10px + var(--safe-t)) 12px 10px;
+          overflow: hidden;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+          gap: 8px;
+          padding: 0;
+        }
+
+        .brand-text,
+        .side-label,
+        .side-foot {
+          display: none;
+        }
+
+        .brand-logo {
+          width: 32px;
+          height: 32px;
+          border-radius: 10px;
+          font-size: 15px;
+        }
+
+        .folders {
+          flex: 1;
+          flex-direction: row;
+          gap: 6px;
+          overflow-x: auto;
+          scrollbar-width: none;
+          -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
+          mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
+        }
+
+        .folders::-webkit-scrollbar {
+          display: none;
+        }
+
+        .folder {
+          width: auto;
+          min-height: 32px;
+          padding: 5px 9px;
+          border-radius: 99px;
+          background: #f4f6fb;
+          white-space: nowrap;
+          font-size: 12.5px;
+        }
+
+        .only-wide {
+          display: none;
+        }
+
+        .only-narrow {
+          display: inline;
+        }
+
+        #addNewFolder {
+          flex: none;
+          width: auto;
+          height: 32px;
+          padding: 0 11px;
+          border: 1px dashed #d3daeb;
+          border-radius: 99px;
+          background: #fff;
+          color: var(--accent);
+          font-size: 13px;
+        }
+
+        .main {
+          gap: 13px;
+          padding: 12px 14px 22px;
+        }
+
+        .topbar {
+          position: static;
+          flex-direction: column;
+          gap: 10px;
+          align-items: stretch;
+          padding: 0;
+        }
+
+        .headline {
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        .headline h1 {
+          max-width: 52vw;
+          font-size: 19px;
+        }
+
+        .tools {
+          width: 100%;
+          flex-wrap: wrap;
+          margin-left: 0;
+        }
+
+        .search {
+          flex: 1 1 100%;
+          width: 100%;
+          height: 42px;
+          font-size: 15px;
+        }
+
+        .select {
+          flex: 1;
+          height: 40px;
+          font-size: 14px;
+        }
+
+        .tools .btn.primary {
+          display: none;
+        }
+
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+        }
+
+        .stat {
+          padding: 11px 12px;
+          border-radius: 12px;
+        }
+
+        .stat .v {
+          font-size: 19px;
+        }
+
+        .list {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+
+        .record {
+          padding: 14px 14px 13px;
+          border-radius: 14px;
+        }
+
+        .record:hover {
+          transform: none;
+        }
+
+        .rec-menu {
+          opacity: 1;
+        }
+
+        .rec-menu .icon-btn {
+          width: 30px;
+          height: 30px;
+          border-color: var(--line);
+          background: #fbfcff;
+        }
+
+        .cur-field {
+          padding: 0 9px;
+        }
+
+        .cur-field .mini-input {
+          height: 32px;
+          min-width: 44px;
+          font-size: 16px;
+        }
+
+        .done-btn {
+          height: 36px;
+          padding: 0 16px;
+          font-size: 13.5px;
+        }
+
+        .last {
+          font-size: 11.5px;
+        }
+
+        .empty {
+          padding: 44px 18px 48px;
+        }
+
+        .foot {
+          font-size: 11px;
+          padding: 0 6px;
+        }
+
+        /* 底部操作栏 */
+        .mobilebar {
+          position: fixed;
+          z-index: 40;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          display: flex;
+          gap: 6px;
+          align-items: center;
+          justify-content: space-between;
+          padding: 8px 12px calc(8px + var(--safe-b));
+          border-top: 1px solid var(--line);
+          background: rgba(255, 255, 255, 0.94);
+          backdrop-filter: blur(10px);
+        }
+
+        .mbtn {
+          display: flex;
+          flex: 1;
+          flex-direction: column;
+          gap: 1px;
+          align-items: center;
+          justify-content: center;
+          height: 52px;
+          border: 0;
+          border-radius: 12px;
+          background: transparent;
+          color: var(--ink-2);
+          font-size: 11px;
+        }
+
+        .mbtn .mi {
+          font-size: 17px;
+          line-height: 1.1;
+        }
+
+        .mbtn:active {
+          background: #f2f4fa;
+        }
+
+        .mbtn.main {
+          flex: 1.35;
+          background: linear-gradient(135deg, var(--accent), #7b5cff);
+          box-shadow: 0 8px 18px rgba(79, 107, 255, 0.3);
+          color: #fff;
+          font-size: 12.5px;
+          font-weight: 600;
+        }
+
+        /* 弹窗变为底部抽屉 */
+        .overlay {
+          align-items: flex-end;
+          padding: 0;
+        }
+
+        .dialog {
+          width: 100%;
+          max-height: 92vh;
+          padding: 18px 16px calc(16px + var(--safe-b));
+          border-radius: 20px 20px 0 0;
+          animation: sheet 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+        }
+
+        .dialog.sm {
+          width: 100%;
+        }
+
+        @keyframes sheet {
+          from {
+            transform: translateY(24px);
+            opacity: 0.6;
+          }
+          to {
+            transform: none;
+            opacity: 1;
+          }
+        }
+
+        .dialog-foot .btn {
+          flex: 1;
+          height: 44px;
+        }
+
+        .field input,
+        .field select,
+        .json-input {
+          font-size: 16px;
+        }
+
+        .toast {
+          bottom: calc(96px + var(--safe-b));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- ===== 侧边栏 / 手机顶部文件夹条 ===== -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-logo">学</div>
+          <div class="brand-text">
+            <strong>学习记录</strong>
+            <span>Study Recorder</span>
+          </div>
+        </div>
+
+        <div class="side-label">文件夹</div>
+        <nav class="folders" id="folderList"></nav>
+        <button class="btn ghost block" id="addNewFolder" name="addNewFolder">
+          <span class="only-wide">＋ 新建文件夹</span><span class="only-narrow">＋ 新建</span>
+        </button>
+
+        <div class="side-foot">
+          <button class="link" data-act="import">导入 JSON</button>
+          <button class="link" data-act="export">导出 JSON</button>
+        </div>
+      </aside>
+
+      <!-- ===== 主区域 ===== -->
+      <main class="main">
+        <header class="topbar">
+          <div class="headline">
+            <h1 id="viewTitle">全部记录</h1>
+            <span class="view-sub" id="viewSub"></span>
+            <div class="folder-tools" id="folderTools">
+              <button class="icon-btn" id="btnRenameFolder" title="重命名文件夹">✎</button>
+              <button class="icon-btn" id="btnDeleteFolder" title="删除文件夹">🗑</button>
+            </div>
+          </div>
+          <div class="tools">
+            <input class="search" id="search" type="search" placeholder="搜索名称 / 单位 / 备注" />
+            <select class="select" id="sort">
+              <option value="recent">最近工作优先</option>
+              <option value="progress">进度高优先</option>
+              <option value="name">名称排序</option>
+              <option value="total">总量大优先</option>
+            </select>
+            <select class="select" id="filter">
+              <option value="all">全部</option>
+              <option value="doing">只看进行中</option>
+              <option value="done">只看已完成</option>
+            </select>
+            <button class="btn primary" id="addNewRecord" name="addNewRecord">＋ 新记录</button>
+          </div>
+        </header>
+
+        <section class="stats" id="stats" aria-label="概览"></section>
+        <section class="list" id="recordList"></section>
+        <p class="foot">
+          数据保存在本机浏览器（<code>localStorage</code>）。换手机 / 换浏览器用「导出 JSON → 导入 JSON」搬数据。
+        </p>
+      </main>
+    </div>
+
+    <!-- ===== 手机底部操作栏 ===== -->
+    <nav class="mobilebar" id="mobileBar">
+      <button class="mbtn" data-act="new-folder"><span class="mi">📁</span>新建文件夹</button>
+      <button class="mbtn main" data-act="new-record"><span class="mi">＋</span>新记录</button>
+      <button class="mbtn" data-act="import"><span class="mi">⤓</span>导入</button>
+      <button class="mbtn" data-act="export"><span class="mi">⤒</span>导出</button>
+    </nav>
+
+    <div class="overlay" id="overlay" hidden></div>
+    <div class="toast" id="toast"></div>
+    <input id="fileInput" type="file" accept=".json,application/json,text/plain" hidden />
+
+    <script>
+      /* ===================== 数据层 ===================== */
+      const KEY = "study-recorder-v1";
+      const COLORS = ["#4f6bff", "#12b76a", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899", "#64748b"];
+
+      let state = loadState();
+      const ui = { folderId: "all", q: "", sort: "recent", filter: "all" };
+
+      const $ = (sel) => document.querySelector(sel);
+      const H = 3600000;
+      const D = 86400000;
+
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      }
+
+      function blankState() {
+        return {
+          folders: [{ id: uid(), name: "我的学习", color: COLORS[0], createdAt: Date.now() }],
+          records: [],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (raw) {
+            const s = JSON.parse(raw);
+            if (Array.isArray(s.folders) && s.folders.length && Array.isArray(s.records)) return s;
+          }
+        } catch (err) {
+          console.warn("读取本地数据失败", err);
+        }
+        return blankState();
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch (err) {
+          toast("保存失败：浏览器本地存储不可用（无痕模式？）");
+        }
+      }
+
+      function folderOf(id) {
+        return state.folders.find((f) => f.id === id);
+      }
+
+      function pct(r) {
+        const total = Number(r.total);
+        if (!(total > 0)) return 0;
+        return Math.min(100, Math.max(0, (Number(r.current) / total) * 100));
+      }
+
+      function pctText(p) {
+        return String(Math.round(p * 10) / 10);
+      }
+
+      /* 让「当前进度」输入框宽度跟着数字长度走，避免 7.86 被裁成 7.8 */
+      let measureCtx = null;
+
+      function textWidth(text, el) {
+        const st = getComputedStyle(el);
+        if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
+        measureCtx.font = st.fontWeight + " " + st.fontSize + " " + st.fontFamily;
+        return measureCtx.measureText(text).width;
+      }
+
+      function fitNumberInput(inp) {
+        const val = inp.value === "" ? "0" : inp.value;
+        const max = inp.getAttribute("max") || "0";
+        const w = Math.max(textWidth(val, inp), textWidth(max, inp), textWidth("000", inp));
+        inp.style.width = Math.ceil(w + 4) + "px";
+      }
+
+      function fitNumberInputs() {
+        document.querySelectorAll(".cur-field .mini-input").forEach(fitNumberInput);
+      }
+
+      /* ===================== 工具函数 ===================== */
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        }[c]));
+      }
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function fmtDate(ts) {
+        const d = new Date(ts);
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+
+      function fmtDateTime(ts) {
+        if (!ts) return "—";
+        const d = new Date(ts);
+        return fmtDate(ts) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      }
+
+      function toLocalInput(ts) {
+        const d = new Date(ts || Date.now());
+        return (
+          d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+          "T" + pad(d.getHours()) + ":" + pad(d.getMinutes())
+        );
+      }
+
+      function relTime(ts) {
+        if (!ts) return "未开始";
+        const diff = Date.now() - ts;
+        if (diff < 60000) return "刚刚";
+        if (diff < H) return Math.floor(diff / 60000) + " 分钟前";
+        if (diff < D) return Math.floor(diff / H) + " 小时前";
+        if (diff < 2 * D) return "昨天";
+        if (diff < 7 * D) return Math.floor(diff / D) + " 天前";
+        return fmtDate(ts);
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = $("#toast");
+        el.textContent = msg;
+        el.classList.add("on");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("on"), 2200);
+      }
+
+      /* ===================== 渲染 ===================== */
+      function scoped() {
+        return state.records.filter((r) => ui.folderId === "all" || r.folderId === ui.folderId);
+      }
+
+      function visible() {
+        const q = ui.q.trim().toLowerCase();
+        let list = scoped();
+
+        if (ui.filter === "doing") list = list.filter((r) => pct(r) < 100);
+        else if (ui.filter === "done") list = list.filter((r) => pct(r) >= 100);
+
+        if (q) {
+          list = list.filter((r) => {
+            const f = folderOf(r.folderId);
+            return [r.name, r.unit, r.note, f && f.name]
+              .filter(Boolean)
+              .join(" ")
+              .toLowerCase()
+              .includes(q);
+          });
+        }
+
+        const sort = ui.sort;
+        return list.slice().sort((a, b) => {
+          // 任何排序下，已完成的都沉到最末
+          const aDone = pct(a) >= 100;
+          const bDone = pct(b) >= 100;
+          if (aDone !== bDone) return aDone ? 1 : -1;
+
+          if (sort === "progress") {
+            const diff = pct(b) - pct(a);
+            return diff !== 0 ? diff : (b.lastWorkAt || 0) - (a.lastWorkAt || 0);
+          }
+          if (sort === "name") return String(a.name).localeCompare(String(b.name), "zh");
+          if (sort === "total") {
+            const diff = (Number(b.total) || 0) - (Number(a.total) || 0);
+            return diff !== 0 ? diff : (b.lastWorkAt || 0) - (a.lastWorkAt || 0);
+          }
+          return (b.lastWorkAt || 0) - (a.lastWorkAt || 0);
+        });
+      }
+
+      function render() {
+        renderFolders();
+        renderHeader();
+        renderStats();
+        renderList();
+      }
+
+      function renderFolders() {
+        let html =
+          '<button class="folder' + (ui.folderId === "all" ? " active" : "") + '" data-folder="all">' +
+          '<span class="fdot" style="background:linear-gradient(135deg,#4f6bff,#8b5cf6)"></span>' +
+          '<span class="fname">全部记录</span>' +
+          '<span class="fcount">' + state.records.length + "</span></button>";
+
+        state.folders.forEach((f) => {
+          const n = state.records.filter((r) => r.folderId === f.id).length;
+          html +=
+            '<button class="folder' + (ui.folderId === f.id ? " active" : "") + '" data-folder="' + f.id + '">' +
+            '<span class="fdot" style="background:' + f.color + '"></span>' +
+            '<span class="fname" title="' + esc(f.name) + '">' + esc(f.name) + "</span>" +
+            '<span class="fcount">' + n + "</span></button>";
+        });
+        $("#folderList").innerHTML = html;
+      }
+
+      function renderHeader() {
+        const folder = ui.folderId === "all" ? null : folderOf(ui.folderId);
+        const title = $("#viewTitle");
+        title.textContent = folder ? folder.name : "全部记录";
+        title.title = title.textContent;
+
+        const rs = scoped();
+        const done = rs.reduce((s, r) => s + (Number(r.current) || 0), 0);
+        const total = rs.reduce((s, r) => s + (Number(r.total) || 0), 0);
+        const overall = total > 0 ? (done / total) * 100 : 0;
+        const shown = visible().length;
+        const narrowed = ui.filter !== "all" || ui.q.trim() !== "";
+        $("#viewSub").textContent =
+          (narrowed ? shown + " / " + rs.length : rs.length) + " 条 · 总体 " + pctText(overall) + "%";
+        $("#folderTools").classList.toggle("on", !!folder);
+      }
+
+      function renderStats() {
+        const rs = scoped();
+        const done = rs.reduce((s, r) => s + (Number(r.current) || 0), 0);
+        const total = rs.reduce((s, r) => s + (Number(r.total) || 0), 0);
+        const overall = total > 0 ? (done / total) * 100 : 0;
+        const finished = rs.filter((r) => pct(r) >= 100).length;
+        const dayStart = new Date();
+        dayStart.setHours(0, 0, 0, 0);
+        const today = rs.filter((r) => (r.lastWorkAt || 0) >= dayStart.getTime()).length;
+
+        const tiles = [
+          { k: "记录数", v: String(rs.length) + " <small>条</small>" },
+          { k: "总体进度", v: pctText(overall) + "%", bar: overall },
+          { k: "已完成", v: String(finished) + " <small>/ " + rs.length + " 条</small>" },
+          { k: "今日有推进", v: String(today) + " <small>条</small>" },
+        ];
+
+        $("#stats").innerHTML = tiles
+          .map(
+            (t) =>
+              '<div class="stat"><span class="k">' + t.k + '</span>' +
+              '<span class="v' + (t.dim ? " dim" : "") + '">' + t.v + "</span>" +
+              (t.bar != null
+                ? '<div class="bar sm' + (t.bar >= 100 ? " done" : "") + '"><i style="width:' + t.bar.toFixed(1) + '%"></i></div>'
+                : "") +
+              "</div>"
+          )
+          .join("");
+      }
+
+      function renderList() {
+        const list = visible();
+        if (!list.length) {
+          const hasAny = state.records.length > 0;
+          let title = "还没有学习记录";
+          let desc = "每条记录属于一个文件夹，填好单位、总进度和当前进度，每推进一步都会自动刷新最近工作时间。";
+          if (hasAny && ui.filter === "done") {
+            title = "还没有已完成的记录";
+            desc = "把进度推到满值，或点卡片右下角的「完成」，记录就会进到这里。";
+          } else if (hasAny && ui.filter === "doing") {
+            title = "当前范围内的记录都已完成";
+            desc = "切到「只看已完成」查看，或者新建一条记录继续。";
+          } else if (hasAny) {
+            title = "没有匹配的记录";
+            desc = "换个关键词，或把筛选切回「全部」。";
+          }
+          $("#recordList").innerHTML =
+            '<div class="empty"><div class="empty-art">' + (hasAny ? "🔍" : "📚") + "</div>" +
+            "<h2>" + title + "</h2>" +
+            "<p>" + desc + "</p>" +
+            '<div class="empty-actions">' +
+            '<button class="btn primary" data-act="new-record">＋ 新建记录</button>' +
+            '<button class="btn" data-act="import">导入 JSON</button>' +
+            (hasAny ? "" : '<button class="btn ghost" data-act="demo">载入示例</button>') +
+            "</div></div>";
+          return;
+        }
+
+        $("#recordList").innerHTML = list
+          .map((r) => {
+            const f = folderOf(r.folderId) || { name: "未分类", color: "#94a3b8" };
+            const p = pct(r);
+            const isDone = p >= 100;
+            const unit = esc(r.unit || "单位");
+            return (
+              '<article class="record" data-id="' + r.id + '">' +
+              '<div class="rec-top">' +
+              '<div class="rec-name"><span class="fdot" style="background:' + f.color + '"></span>' +
+              "<h3>" + esc(r.name) + "</h3></div>" +
+              '<div class="rec-menu">' +
+              '<button class="icon-btn" data-act="edit" title="编辑记录">✎</button>' +
+              '<button class="icon-btn del" data-act="del" title="删除记录">🗑</button>' +
+              "</div></div>" +
+              '<div class="rec-tags"><span class="chip" style="--c:' + f.color + '">' + esc(f.name) + "</span>" +
+              (r.note ? '<span class="note" title="' + esc(r.note) + '">' + esc(r.note) + "</span>" : "") +
+              "</div>" +
+              '<div class="bar' + (isDone ? " done" : "") + '"><i style="width:' + p.toFixed(1) + '%"></i></div>' +
+              '<div class="rec-meta"><span class="rec-num">' +
+              '<label class="cur-field" title="点数字改当前进度，改完最近工作时间自动刷新">' +
+              '<input class="mini-input" type="number" inputmode="decimal" min="0" max="' + (Number(r.total) || 0) +
+              '" step="any" value="' + (Number(r.current) || 0) + '" data-act="setcur" aria-label="当前进度" /></label>' +
+              '<span class="of">/ ' + (Number(r.total) || 0) + " " + unit + "</span></span>" +
+              '<span class="pct' + (isDone ? " done" : "") + '">' + pctText(p) + "%</span></div>" +
+              '<div class="rec-foot">' +
+              '<span class="last" title="' + fmtDateTime(r.lastWorkAt) + '">最近工作 · <em>' + relTime(r.lastWorkAt) + "</em></span>" +
+              '<button class="done-btn' + (isDone ? " done" : "") + '" data-act="done">' + (isDone ? "已完成" : "完成") + "</button>" +
+              "</div></article>"
+            );
+          })
+          .join("");
+
+        fitNumberInputs();
+      }
+
+      /* ===================== 弹窗 ===================== */
+      const overlay = $("#overlay");
+
+      function openOverlay(html) {
+        overlay.innerHTML = html;
+        overlay.hidden = false;
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeOverlay() {
+        overlay.hidden = true;
+        overlay.innerHTML = "";
+        document.body.style.overflow = "";
+      }
+
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closeOverlay();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !overlay.hidden) closeOverlay();
+      });
+
+      function confirmDialog(opts) {
+        openOverlay(
+          '<div class="dialog sm"><h2>' + esc(opts.title) + '</h2><p class="muted">' + opts.message + "</p>" +
+            '<div class="dialog-foot"><button class="btn" data-cancel>取消</button>' +
+            '<button class="btn ' + (opts.danger === false ? "primary" : "danger") + '" data-ok>' + esc(opts.okText || "确定") + "</button></div></div>"
+        );
+        overlay.querySelector("[data-cancel]").onclick = closeOverlay;
+        overlay.querySelector("[data-ok]").onclick = function () {
+          closeOverlay();
+          if (opts.onOk) opts.onOk();
+        };
+      }
+
+      function openRecordDialog(id, presetFolder) {
+        const r = id ? state.records.find((x) => x.id === id) : null;
+        const isEdit = !!r;
+        const fId = r
+          ? r.folderId
+          : presetFolder && presetFolder !== "all"
+          ? presetFolder
+          : state.folders[0] && state.folders[0].id;
+
+        openOverlay(
+          '<div class="dialog"><h2>' + (isEdit ? "编辑记录" : "新建学习记录") + "</h2>" +
+            '<form class="form" id="recForm">' +
+            '<div class="field"><label for="f_name">名称</label>' +
+            '<input id="f_name" required maxlength="60" placeholder="例如：高等数学 · 第二类曲线积分" value="' + esc(r ? r.name : "") + '" /></div>' +
+            '<div class="field"><label for="f_folder">所属文件夹</label><select id="f_folder">' +
+            state.folders
+              .map((f) => '<option value="' + f.id + '"' + (f.id === fId ? " selected" : "") + ">" + esc(f.name) + "</option>")
+              .join("") +
+            "</select></div>" +
+            '<div class="row">' +
+            '<div class="field"><label for="f_unit">单位</label><input id="f_unit" maxlength="10" placeholder="页 / 章 / 题" value="' + esc(r ? r.unit : "页") + '" /></div>' +
+            '<div class="field"><label for="f_total">总进度</label><input id="f_total" type="number" inputmode="decimal" min="1" step="0.5" value="' + (r ? Number(r.total) : 100) + '" /></div>' +
+            '<div class="field"><label for="f_cur">当前进度</label><input id="f_cur" type="number" inputmode="decimal" min="0" step="0.5" value="' + (r ? Number(r.current) : 0) + '" /></div>' +
+            "</div>" +
+            '<div class="field"><label for="f_last">最近工作时间</label><input id="f_last" type="datetime-local" value="' + toLocalInput(r ? r.lastWorkAt : Date.now()) + '" /></div>' +
+            '<div class="field"><label for="f_note">备注（可选）</label><input id="f_note" maxlength="80" placeholder="章节 / 资料出处 / 提醒" value="' + esc(r ? r.note : "") + '" /></div>' +
+            '<div class="dialog-foot"><button type="button" class="btn" data-cancel>取消</button>' +
+            '<button type="submit" class="btn primary">' + (isEdit ? "保存修改" : "创建记录") + "</button></div>" +
+            "</form></div>"
+        );
+
+        overlay.querySelector("[data-cancel]").onclick = closeOverlay;
+        $("#recForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const name = $("#f_name").value.trim();
+          if (!name) return toast("请填写记录名称");
+
+          const total = Number($("#f_total").value);
+          let current = Number($("#f_cur").value);
+          if (!(total > 0)) return toast("总进度需要大于 0");
+          if (!(current >= 0)) current = 0;
+          if (current > total) current = total;
+
+          const payload = {
+            name: name,
+            folderId: $("#f_folder").value,
+            unit: $("#f_unit").value.trim() || "页",
+            total: total,
+            current: current,
+            note: $("#f_note").value.trim(),
+            lastWorkAt: $("#f_last").value ? new Date($("#f_last").value).getTime() : Date.now(),
+          };
+
+          if (isEdit) Object.assign(r, payload);
+          else state.records.push(Object.assign({ id: uid(), createdAt: Date.now() }, payload));
+
+          save();
+          closeOverlay();
+          render();
+          toast(isEdit ? "已保存" : "记录已创建");
+        });
+      }
+
+      function openFolderDialog(id, onDone) {
+        const f = id ? folderOf(id) : null;
+        const isEdit = !!f;
+        let color = f ? f.color : COLORS[state.folders.length % COLORS.length];
+
+        openOverlay(
+          '<div class="dialog sm"><h2>' + (isEdit ? "编辑文件夹" : "新建文件夹") + "</h2>" +
+            '<form class="form" id="foldForm">' +
+            '<div class="field"><label for="g_name">文件夹名称</label>' +
+            '<input id="g_name" required maxlength="30" placeholder="例如：考研 · 数学" value="' + esc(f ? f.name : "") + '" /></div>' +
+            '<div class="field"><label>标记颜色</label><div class="swatches" id="swatches">' +
+            COLORS.map(
+              (c) => '<button type="button" class="swatch' + (c === color ? " on" : "") + '" data-color="' + c + '" style="background:' + c + '"></button>'
+            ).join("") +
+            "</div></div>" +
+            '<div class="dialog-foot"><button type="button" class="btn" data-cancel>取消</button>' +
+            '<button type="submit" class="btn primary">' + (isEdit ? "保存" : "创建") + "</button></div>" +
+            "</form></div>"
+        );
+
+        overlay.querySelector("[data-cancel]").onclick = closeOverlay;
+        overlay.querySelector("#swatches").addEventListener("click", function (e) {
+          const btn = e.target.closest(".swatch");
+          if (!btn) return;
+          color = btn.dataset.color;
+          this.querySelectorAll(".swatch").forEach((s) => s.classList.toggle("on", s === btn));
+        });
+
+        $("#foldForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const name = $("#g_name").value.trim();
+          if (!name) return toast("请填写文件夹名称");
+          let created = null;
+          if (isEdit) {
+            f.name = name;
+            f.color = color;
+          } else {
+            created = { id: uid(), name: name, color: color, createdAt: Date.now() };
+            state.folders.push(created);
+            ui.folderId = created.id;
+          }
+          save();
+          closeOverlay();
+          render();
+          toast(isEdit ? "文件夹已更新" : "文件夹已创建");
+          if (onDone) onDone(created || f);
+        });
+        if (window.matchMedia("(min-width: 881px)").matches) $("#g_name").focus();
+      }
+
+      /* ===================== 进度操作 ===================== */
+      $("#recordList").addEventListener("click", function (e) {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const act = btn.dataset.act;
+
+        if (act === "new-record") return openRecordDialog(null, ui.folderId);
+        if (act === "import") return openImportDialog();
+        if (act === "export") return exportJson();
+        if (act === "demo") return loadDemo();
+
+        const card = btn.closest("[data-id]");
+        if (!card) return;
+        const r = state.records.find((x) => x.id === card.dataset.id);
+        if (!r) return;
+
+        if (act === "edit") openRecordDialog(r.id);
+        else if (act === "done") {
+          if (pct(r) >= 100) return toast("该记录已经完成了");
+          r.current = Number(r.total);
+          r.lastWorkAt = Date.now();
+          save();
+          render();
+          toast("已标记完成 🎉");
+        } else if (act === "del") {
+          confirmDialog({
+            title: "删除记录",
+            message: "确定删除「" + esc(r.name) + "」？此操作不可撤销。",
+            okText: "删除",
+            onOk: function () {
+              state.records = state.records.filter((x) => x.id !== r.id);
+              save();
+              render();
+              toast("已删除");
+            },
+          });
+        }
+      });
+
+      $("#recordList").addEventListener("input", function (e) {
+        const input = e.target.closest('[data-act="setcur"]');
+        if (input) fitNumberInput(input);
+      });
+
+      $("#recordList").addEventListener("change", function (e) {
+        const input = e.target.closest('[data-act="setcur"]');
+        if (!input) return;
+        const card = input.closest("[data-id]");
+        const r = state.records.find((x) => x.id === card.dataset.id);
+        if (!r) return;
+        let v = Number(input.value);
+        if (!isFinite(v)) v = Number(r.current) || 0;
+        v = Math.min(Number(r.total) || 0, Math.max(0, v));
+        if (v !== Number(r.current)) {
+          r.current = v;
+          r.lastWorkAt = Date.now();
+          save();
+          toast("进度已更新");
+        }
+        render();
+      });
+
+      /* ===================== 文件夹与数据 ===================== */
+      $("#folderList").addEventListener("click", function (e) {
+        const btn = e.target.closest(".folder");
+        if (!btn) return;
+        ui.folderId = btn.dataset.folder;
+        render();
+      });
+
+      $("#addNewRecord").addEventListener("click", () => openRecordDialog(null, ui.folderId));
+      $("#addNewFolder").addEventListener("click", () => openFolderDialog());
+      $("#btnRenameFolder").addEventListener("click", () => {
+        if (ui.folderId !== "all") openFolderDialog(ui.folderId);
+      });
+
+      $("#btnDeleteFolder").addEventListener("click", function () {
+        if (ui.folderId === "all") return;
+        const f = folderOf(ui.folderId);
+        if (!f) return;
+        if (state.folders.length <= 1) return toast("至少保留一个文件夹");
+        const n = state.records.filter((r) => r.folderId === f.id).length;
+        confirmDialog({
+          title: "删除文件夹",
+          message:
+            "确定删除「" + esc(f.name) + "」？" +
+            (n ? "其中的 <b>" + n + "</b> 条记录会一并删除，此操作不可撤销。" : "该文件夹为空。"),
+          okText: "删除文件夹",
+          onOk: function () {
+            state.folders = state.folders.filter((x) => x.id !== f.id);
+            state.records = state.records.filter((r) => r.folderId !== f.id);
+            ui.folderId = "all";
+            save();
+            render();
+            toast("文件夹已删除");
+          },
+        });
+      });
+
+      $("#search").addEventListener("input", function (e) {
+        ui.q = e.target.value;
+        renderList();
+      });
+
+      $("#sort").addEventListener("change", function (e) {
+        ui.sort = e.target.value;
+        renderList();
+      });
+
+      $("#filter").addEventListener("change", function (e) {
+        ui.filter = e.target.value;
+        renderHeader();
+        renderList();
+      });
+
+      document.addEventListener("click", function (e) {
+        const btn = e.target.closest("#mobileBar [data-act], .side-foot [data-act]");
+        if (!btn) return;
+        const act = btn.dataset.act;
+        if (act === "new-folder") return openFolderDialog();
+        if (act === "new-record") return openRecordDialog(null, ui.folderId);
+        if (act === "import") return openImportDialog();
+        if (act === "export") return exportJson();
+      });
+
+      /* ===================== 导入 / 导出 ===================== */
+      function exportJson() {
+        const payload = {
+          app: "study-recorder",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          folders: state.folders,
+          records: state.records,
+        };
+        try {
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "study-recorder-" + fmtDate(Date.now()) + ".json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          toast("已导出 " + state.records.length + " 条记录");
+        } catch (err) {
+          toast("导出失败：" + err.message);
+        }
+      }
+
+      function pickFirst() {
+        for (let i = 0; i < arguments.length; i++) {
+          const v = arguments[i];
+          if (v !== undefined && v !== null && v !== "") return v;
+        }
+        return undefined;
+      }
+
+      function parseTime(v) {
+        if (v === undefined || v === null || v === "") return undefined;
+        if (typeof v === "number") {
+          if (!isFinite(v)) return undefined;
+          return v < 1e12 ? v * 1000 : v;
+        }
+        const s = String(v).trim();
+        if (/^\d+$/.test(s)) {
+          const n = Number(s);
+          return n < 1e12 ? n * 1000 : n;
+        }
+        const t = Date.parse(s.replace(/\//g, "-"));
+        return isNaN(t) ? undefined : t;
+      }
+
+      // 把各种形态的 JSON 规整成 { folders, records }
+      function normalizeImport(raw) {
+        let srcFolders = [];
+        let list = null;
+
+        if (Array.isArray(raw)) list = raw;
+        else if (raw && typeof raw === "object") {
+          srcFolders = Array.isArray(raw.folders) ? raw.folders : [];
+          list = Array.isArray(raw.records) ? raw.records : Array.isArray(raw.data) ? raw.data : Array.isArray(raw.list) ? raw.list : null;
+        }
+        if (!list) throw new Error("没有在 JSON 里找到记录数组（records / data / 数组）");
+
+        const folders = [];
+        const byName = new Map();
+        const byId = new Map();
+
+        function ensureFolder(name, color, id) {
+          const nm = String(name == null ? "" : name).trim() || "未命名文件夹";
+          if (byName.has(nm)) return byName.get(nm);
+          const f = {
+            id: id && !byId.has(id) && !state.folders.some((x) => x.id === id) ? id : uid(),
+            name: nm.slice(0, 30),
+            color: color || COLORS[(folders.length + 1) % COLORS.length],
+            createdAt: Date.now(),
+          };
+          folders.push(f);
+          byName.set(nm, f);
+          byId.set(f.id, f);
+          return f;
+        }
+
+        srcFolders.forEach((f) => {
+          if (!f) return;
+          if (typeof f === "string") ensureFolder(f);
+          else ensureFolder(pickFirst(f.name, f.title, f.名称), f.color, f.id);
+        });
+
+        const records = [];
+        list.forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const name = String(pickFirst(item.name, item.title, item.名称) || "").trim();
+          if (!name) return;
+
+          const fref = pickFirst(item.folderId, item.folder_id, item.folder, item.folderName, item.所属文件夹);
+          let f = null;
+          if (fref !== undefined) {
+            const exist = state.folders.find((x) => x.id === fref);
+            if (exist) {
+              // 记录直接引用了现有文件夹：复用它，并纳入本次导入的文件夹列表
+              if (!byName.has(exist.name)) {
+                byName.set(exist.name, exist);
+                byId.set(exist.id, exist);
+                folders.push(exist);
+              }
+              f = exist;
+            } else {
+              f = byId.get(fref) || byName.get(String(fref)) || ensureFolder(fref);
+            }
+          }
+          if (!f) f = folders[0] || ensureFolder("导入");
+
+          const total = Math.max(1, Number(pickFirst(item.total, item.totalProgress, item.总进度, item.goal)) || 100);
+          let current = Number(pickFirst(item.current, item.currentProgress, item.progress, item.当前进度, item.done)) || 0;
+          current = Math.min(total, Math.max(0, current));
+
+          records.push({
+            id: uid(),
+            folderId: f.id,
+            name: name.slice(0, 60),
+            unit: String(pickFirst(item.unit, item.单位) || "页").slice(0, 10),
+            total: total,
+            current: current,
+            note: String(pickFirst(item.note, item.备注, item.desc) || "").slice(0, 80),
+            lastWorkAt: parseTime(pickFirst(item.lastWorkAt, item.lastWork, item.updatedAt, item.时间, item.最近工作时间)) || Date.now(),
+            createdAt: parseTime(item.createdAt) || Date.now(),
+          });
+        });
+
+        if (!records.length) throw new Error("记录数组里没有可用条目（至少需要 name 字段）");
+        if (!folders.length) ensureFolder("导入");
+        return { folders, records };
+      }
+
+      function applyImport(norm, mode) {
+        if (mode === "replace") {
+          state = { folders: norm.folders.length ? norm.folders : blankState().folders, records: norm.records };
+        } else {
+          const map = new Map();
+          norm.folders.forEach((f) => {
+            const same = state.folders.find((x) => x.name === f.name);
+            if (same) map.set(f.id, same.id);
+            else {
+              state.folders.push(f);
+              map.set(f.id, f.id);
+            }
+          });
+          const fallback = (state.folders[0] && state.folders[0].id) || "";
+          norm.records.forEach((r) => {
+            r.folderId = map.get(r.folderId) || fallback;
+            const dup = state.records.find((x) => x.folderId === r.folderId && x.name === r.name);
+            if (dup) {
+              dup.total = r.total || dup.total;
+              dup.current = Math.max(Number(dup.current) || 0, r.current);
+              dup.unit = r.unit || dup.unit;
+              dup.note = dup.note || r.note;
+              dup.lastWorkAt = Math.max(dup.lastWorkAt || 0, r.lastWorkAt || 0) || Date.now();
+            } else {
+              state.records.push(r);
+            }
+          });
+        }
+        ui.folderId = "all";
+        save();
+        render();
+        return { folders: norm.folders.length, records: norm.records.length };
+      }
+
+      let pendingFile = null;
+
+      function openImportDialog() {
+        pendingFile = null;
+        openOverlay(
+          '<div class="dialog"><h2>导入 JSON 数据</h2>' +
+            '<p class="muted">从手机里选一个 JSON 文件，或者直接把 JSON 文本贴进来。</p>' +
+            '<div class="tabs"><button type="button" class="tab on" data-tab="file">选择文件</button>' +
+            '<button type="button" class="tab" data-tab="paste">粘贴文本</button></div>' +
+            '<div data-pane="file">' +
+            '<button type="button" class="pick" id="pickFile"><span>📄 选择 JSON 文件</span>' +
+            '<small id="pickInfo">点这里从手机 / 电脑里挑文件</small></button>' +
+            "</div>" +
+            '<div data-pane="paste" hidden>' +
+            '<textarea id="jsonText" class="json-input" spellcheck="false" placeholder=\'{\n  "folders": [{"name": "考研 · 数学"}],\n  "records": [{"name": "曲线积分", "folder": "考研 · 数学", "unit": "题", "total": 120, "current": 30, "lastWorkAt": "2026-12-18 21:30"}]\n}\'></textarea>' +
+            '<p class="hint">可以是本工具导出的备份，也可以是记录数组 <code>[{ "name": "...", "total": 100 }]</code>；中文字段名（名称 / 单位 / 总进度 / 当前进度）同样能识别。</p>' +
+            "</div>" +
+            '<div class="opts">' +
+            '<label class="opt on"><input type="radio" name="impMode" value="merge" checked />' +
+            '<span class="t"><b>追加合并</b><span>保留现有记录，同文件夹同名记录取进度较大的那份</span></span></label>' +
+            '<label class="opt"><input type="radio" name="impMode" value="replace" />' +
+            '<span class="t"><b>覆盖全部</b><span>清空当前数据，只保留导入的内容</span></span></label>' +
+            "</div>" +
+            '<p class="err" id="impErr" hidden></p>' +
+            '<div class="dialog-foot"><button type="button" class="btn" data-cancel>取消</button>' +
+            '<button type="button" class="btn primary" id="doImport">导入</button></div>' +
+            "</div>"
+        );
+
+        const err = $("#impErr");
+        const showErr = (msg) => {
+          err.textContent = msg;
+          err.hidden = false;
+        };
+
+        overlay.querySelector("[data-cancel]").onclick = closeOverlay;
+
+        overlay.querySelectorAll(".tab").forEach((tab) => {
+          tab.onclick = function () {
+            overlay.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t === tab));
+            overlay.querySelectorAll("[data-pane]").forEach((p) => {
+              p.hidden = p.dataset.pane !== tab.dataset.tab;
+            });
+            err.hidden = true;
+          };
+        });
+
+        overlay.querySelectorAll('input[name="impMode"]').forEach((radio) => {
+          radio.onchange = function () {
+            overlay.querySelectorAll(".opt").forEach((o) => o.classList.toggle("on", o.contains(radio) && radio.checked));
+          };
+        });
+
+        $("#pickFile").onclick = function () {
+          $("#fileInput").click();
+        };
+
+        const pick = $("#pickFile");
+        ["dragenter", "dragover"].forEach((ev) =>
+          pick.addEventListener(ev, (e) => {
+            e.preventDefault();
+            pick.classList.add("drag");
+          })
+        );
+        ["dragleave", "drop"].forEach((ev) =>
+          pick.addEventListener(ev, (e) => {
+            e.preventDefault();
+            pick.classList.remove("drag");
+          })
+        );
+        pick.addEventListener("drop", (e) => {
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) readJsonFile(file);
+        });
+
+        $("#doImport").onclick = function () {
+          err.hidden = true;
+          const mode = (overlay.querySelector('input[name="impMode"]:checked') || {}).value || "merge";
+          const paste = $("#jsonText");
+          const isPaste = !overlay.querySelector('[data-pane="paste"]').hidden;
+
+          let data = null;
+          if (isPaste) {
+            const text = (paste.value || "").trim();
+            if (!text) return showErr("先把 JSON 文本贴进来");
+            try {
+              data = JSON.parse(text);
+            } catch (e2) {
+              return showErr("JSON 解析失败：" + e2.message);
+            }
+          } else {
+            if (!pendingFile) return showErr("还没有选择文件");
+            data = pendingFile;
+          }
+
+          runImport(data, mode, showErr);
+        };
+      }
+
+      function readJsonFile(file) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            pendingFile = JSON.parse(String(reader.result));
+            const pickEl = $("#pickFile");
+            if (pickEl) {
+              pickEl.classList.add("on");
+              $("#pickInfo").textContent = "已选择：" + file.name;
+            }
+            const err = $("#impErr");
+            if (err) err.hidden = true;
+          } catch (e) {
+            const err = $("#impErr");
+            if (err) {
+              err.textContent = "这个文件不是有效的 JSON：" + e.message;
+              err.hidden = false;
+            }
+          }
+        };
+        reader.onerror = function () {
+          toast("读取文件失败");
+        };
+        reader.readAsText(file, "utf-8");
+      }
+
+      function runImport(data, mode, showErr) {
+        try {
+          const norm = normalizeImport(data);
+          const result = applyImport(norm, mode);
+          closeOverlay();
+          toast("已导入 " + result.records + " 条记录 · " + state.folders.length + " 个文件夹");
+        } catch (e2) {
+          if (showErr) showErr(e2.message);
+          else toast("导入失败：" + e2.message);
+        }
+      }
+
+      $("#fileInput").addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (file) readJsonFile(file);
+        e.target.value = "";
+      });
+
+      // 供控制台 / 其它脚本调用：根据 JSON 导入数据（默认追加合并）
+      window.addNewFolder = function (name, color) {
+        const nf = {
+          id: uid(),
+          name: String(name || "新文件夹").trim().slice(0, 30),
+          color: color || COLORS[state.folders.length % COLORS.length],
+          createdAt: Date.now(),
+        };
+        state.folders.push(nf);
+        save();
+        render();
+        return nf.id;
+      };
+
+      window.addNewRecord = function (record) {
+        const target = Object.assign({}, record);
+        try {
+          const norm = normalizeImport([target]);
+          const res = applyImport(norm, "merge");
+          return res.records;
+        } catch (e2) {
+          toast("添加失败：" + e2.message);
+          return 0;
+        }
+      };
+
+      window.importJson = function (json, mode) {
+        try {
+          const data = typeof json === "string" ? JSON.parse(json) : json;
+          const norm = normalizeImport(data);
+          const res = applyImport(norm, mode === "replace" ? "replace" : "merge");
+          toast("已导入 " + res.records + " 条记录");
+          return res;
+        } catch (e2) {
+          toast("导入失败：" + e2.message);
+          return null;
+        }
+      };
+
+      window.exportJson = exportJson;
+
+      function loadDemo() {
+        const f1 = { id: uid(), name: "考研 · 数学", color: COLORS[0], createdAt: Date.now() };
+        const f2 = { id: uid(), name: "课程 · 数据库", color: COLORS[1], createdAt: Date.now() };
+        state.folders.push(f1, f2);
+        const now = Date.now();
+        state.records.push(
+          {
+            id: uid(), folderId: f1.id, name: "高等数学 上册 · 课后题", unit: "题",
+            total: 320, current: 148, lastWorkAt: now - 2 * H, note: "第七章 微分方程",
+            createdAt: now - 10 * D,
+          },
+          {
+            id: uid(), folderId: f1.id, name: "线性代数 · 正定矩阵专题", unit: "节",
+            total: 18, current: 18, lastWorkAt: now - 26 * H, note: "已过一遍，待复盘",
+            createdAt: now - 12 * D,
+          },
+          {
+            id: uid(), folderId: f2.id, name: "数据库系统概论 · 第 5 章", unit: "页",
+            total: 96, current: 34, lastWorkAt: now - 5 * H, note: "存储过程与函数",
+            createdAt: now - 4 * D,
+          },
+          {
+            id: uid(), folderId: f2.id, name: "SQL 习题（Pintia）", unit: "题",
+            total: 60, current: 12, lastWorkAt: now - 3 * D, note: "",
+            createdAt: now - 3 * D,
+          }
+        );
+        save();
+        render();
+        toast("示例数据已载入");
+      }
+
+      render();
+    </script>
+  </body>
+</html>
